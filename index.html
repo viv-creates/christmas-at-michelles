@@ -41,7 +41,7 @@ button, a, label { -webkit-tap-highlight-color: transparent; }
 .wrap { width: min(1080px, 100% - 40px); margin-inline: auto; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; background: var(--night); color: var(--white); text-align: center; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; }
+.hero { position: relative; overflow: hidden; background: var(--night); color: var(--white); text-align: center; min-height: min(100svh, 860px); display: flex; flex-direction: column; justify-content: space-between; }
 .hero :focus-visible { outline-color: var(--glow); }
 .hero-copy { position: relative; z-index: 2; padding-top: clamp(36px, 6vh, 72px); }
 .hero-copy > p:first-child { font-size: 1.125rem; font-weight: 600; color: #ffdfae; }
@@ -53,9 +53,7 @@ h1 em { font-style: normal; color: var(--glow); }
 .btn:hover { background: #ffd67f; transform: translateY(-2px); }
 .btn:active { transform: translateY(1px); }
 .hero .btn { margin-top: 22px; }
-.cal { margin-top: 12px; font-size: .95rem; color: #d5ddf5; }
-.cal a, .cal button { display: inline-block; padding: 8px 4px; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.scene { position: relative; z-index: 1; display: block; width: 100%; height: min(clamp(270px, 41vh, 500px), 63vw); margin-bottom: -1px; flex: none; }
+.scene { position: relative; z-index: 1; display: block; width: 100%; height: clamp(270px, 44vh, 400px); margin-bottom: -1px; flex: none; }
 .flake { position: absolute; z-index: 1; top: -12px; border-radius: 50%; background: #fff; opacity: .7; animation: fall linear infinite; pointer-events: none; }
 @keyframes fall { to { transform: translate(var(--drift), 110vh); } }
 .twinkle { animation: twinkle 2.4s ease-in-out infinite alternate; }
@@ -66,8 +64,7 @@ h1 em { font-style: normal; color: var(--glow); }
 
 /* Potluck */
 .potluck { padding: clamp(40px, 7vw, 80px) 0 clamp(72px, 10vw, 120px); }
-.intro { max-width: 36rem; }
-.intro h2 { color: var(--ginger); margin-bottom: 12px; }
+.potluck h2 { color: var(--ginger); }
 .lights { position: relative; display: flex; justify-content: space-between; margin: 32px 0 36px; padding-top: 6px; border-top: 3px solid var(--night); }
 .bulb { width: clamp(11px, 2.4vw, 22px); flex: none; margin-top: -8px; overflow: visible; }
 .bulb:nth-child(even) { transform: translateY(7px) rotate(8deg); }
@@ -96,6 +93,7 @@ form .btn { background: var(--ginger); color: #fff; width: 100%; }
 form .btn:hover { background: var(--ginger-deep); }
 .btn:disabled { opacity: .65; cursor: wait; transform: none; }
 .status { font-weight: 600; min-height: 1.55em; color: var(--night); }
+.table .status:empty, .players .status:empty { min-height: 0; }
 .status.bad { color: var(--ginger); }
 .status a { color: var(--ginger); text-underline-offset: 3px; }
 .table-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -157,7 +155,21 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
   .when span { display: inline; }
   .when span + span::before { content: "\2002·\2002"; color: var(--glow); }
 }
-@media (max-width: 420px) { .course { grid-template-columns: 1fr; gap: 6px; } }
+@media (max-width: 839px) {
+  .hero { min-height: 0; }
+  .hero .btn { display: none; }
+  .hero-copy { padding-top: 20px; }
+  .hero-copy > p:first-child { font-size: clamp(.95rem, 4.4vw, 1.125rem); }
+  h1 { margin: 6px auto 10px; font-size: clamp(2.6rem, 13vw, 4.6rem); }
+  .when { font-size: clamp(.95rem, 4.5vw, 1.25rem); }
+  .when span:not(:last-child) { display: inline; }
+  .when span:nth-child(2)::before { content: "\2002·\2002"; color: var(--glow); }
+  .scene { height: min(42vw, 260px); margin-top: 10px; }
+  .potluck { padding-top: 16px; }
+  .potluck h2 { font-size: clamp(1.5rem, 7.4vw, 2.6rem); }
+  .lights { margin: 10px 0 16px; }
+  .course { grid-template-columns: 5.2rem 1fr; gap: 12px; padding: 10px 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before { animation: none !important; transition: none !important; }
@@ -173,10 +185,9 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
     <h1>Eat, sip &amp; <em>steal gifts</em></h1>
     <p class="when"><span>Saturday, December 12</span><span>3:30–6:30 pm</span><span>Michelle’s house</span></p>
     <a class="btn" href="#potluck">Pick your potluck dish</a>
-    <p class="cal">Add to <a id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a> or <button type="button" id="ics">Apple Calendar</button></p>
   </div>
 
-  <svg class="scene" viewBox="-900 90 3000 430" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A white elephant in a Santa hat carries a present to a gingerbread house strung with Christmas lights">
+  <svg class="scene" viewBox="-900 90 3000 390" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A white elephant in a Santa hat carries a present to a gingerbread house strung with Christmas lights">
     <defs><radialGradient id="halo"><stop offset=".3" stop-color="#ffc653" stop-opacity=".34"/><stop offset="1" stop-color="#ffc653" stop-opacity="0"/></radialGradient></defs>
     <path d="M-900 380Q-450 320 0 400Q180 320 400 385T820 370T1200 390Q1650 320 2100 385V520H-900Z" fill="#27366e"/>
     <ellipse cx="500" cy="320" rx="300" ry="225" fill="url(#halo)"/>
@@ -223,23 +234,20 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
 <main>
   <section class="potluck" id="potluck">
     <div class="wrap">
-      <div class="intro">
-        <h2>What are you bringing?</h2>
-        <p>We’d love something homemade, even if it’s simple. Busy week? Pick something up on the way. We just want you there.</p>
-      </div>
+      <div class="table-head"><h2>Who’s bringing what</h2><button class="link" type="button" id="refresh">Refresh</button></div>
       <div class="lights" id="lights" aria-hidden="true"></div>
       <p class="preview" id="preview" hidden>Preview mode: the Google Sheet isn’t connected yet, so sign-ups only save on this device. Number drawing is open so you can try it.</p>
 
       <div class="cols">
         <div class="table">
-          <div class="table-head"><h3>Who’s bringing what</h3><button class="link" type="button" id="refresh">Refresh</button></div>
           <p class="status" id="list-status" role="status"></p>
           <div id="menu"></div>
           <a class="btn jump" href="#form">Add my dish</a>
         </div>
 
         <form id="form">
-          <h3>Sign up a dish</h3>
+          <h3>What are you bringing?</h3>
+          <p>We’d love something homemade, even if it’s simple. Busy week? Pick something up on the way. We just want you there.</p>
           <div class="field"><label for="name">Your name</label><input id="name" name="name" required maxlength="40" autocomplete="name"></div>
           <fieldset><legend>It’s one of the…</legend><div class="chips" id="chips"></div></fieldset>
           <div class="field"><label for="dish">Your dish</label><input id="dish" name="dish" required maxlength="80" autocomplete="off" placeholder="Mac and cheese"></div>
@@ -392,7 +400,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
       const list = items.filter(i => i.category === cat);
       const row = el('div', { className: 'course' }, el('h4', { textContent: cat }));
       if (!list.length) {
-        const ask = cat === 'Mains' || cat === 'Sides' ? 'We need these! Can you bring one?' : 'Nothing yet. Bring some?';
+        const ask = cat === 'Mains' || cat === 'Sides' ? 'Needed! Can you bring one?' : 'Nothing yet. Bring some?';
         row.append(el('button', { type: 'button', className: 'link', textContent: ask, ariaLabel: `${cat}: ${ask}`, onclick: () => {
           document.querySelector(`#chips input[value="${cat}"]`).checked = true;
           ($('name').value ? $('dish') : $('name')).focus();
@@ -531,19 +539,6 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
 
   $('refresh').onclick = () => load();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
-
-  /* ---------- Calendar ---------- */
-  const title = 'Christmas at Michelle’s: potluck + white elephant';
-  const details = 'Bring your potluck dish and one wrapped white elephant gift ($30 max).';
-  const start = '20261212T153000', end = '20261212T183000';
-  $('gcal').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${start}/${end}`, details, location: 'Michelle’s house' });
-  $('ics').onclick = () => {
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Christmas Party//EN', 'BEGIN:VEVENT', 'UID:christmas-at-michelles-2026', 'DTSTAMP:20261208T000000Z', `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:${title}`, `DESCRIPTION:${details}`, 'LOCATION:Michelle’s house', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-    const a = el('a', { href: url, download: 'christmas-at-michelles.ics' });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  };
 
   /* ---------- Scenery ---------- */
   $('trees').innerHTML = [[-780, 1.2], [-640, .9], [-500, 1.35], [-370, 1], [-220, 1.25], [-80, .9], [1270, 1.3], [1400, .95], [1540, 1.3], [1690, 1], [1830, 1.35], [1980, 1], [60, 1], [170, 1.35], [285, .95], [950, .95], [1035, 1.4], [1150, 1.05]].map(([x, s]) =>
