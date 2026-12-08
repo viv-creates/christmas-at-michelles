@@ -308,7 +308,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
   const key = store.get('xmas-key') || uid();
   store.set('xmas-key', key);
 
-  let items = [], players = [], drawOpen = false, pendingId = uid(), joinId = uid(), version = 0, busy = false;
+  let items = [], players = [], drawOpen = false, pendingId = uid(), joinId = uid(), version = 0, busy = false, checking = false;
 
   function el(tag, props = {}, ...kids) {
     const n = Object.assign(document.createElement(tag), props);
@@ -359,17 +359,23 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
   }
   const oops = err => err.friendly ? err.message : 'That didn’t go through. Please try again.';
 
+  function settle() { busy = false; if (checking) load(true); }
+
   async function load(quiet) {
     if (busy) return;
     const v = ++version;
-    if (!quiet) { say('list-status', 'Checking the table…'); say('play-status', 'Checking the list…'); }
+    if (!quiet) { checking = true; say('list-status', 'Checking the table…'); say('play-status', 'Checking the list…'); }
     try {
       const next = await call();
       if (v !== version) return;
       if (take(next)) render();
-      if (!quiet) { say('list-status', ''); say('play-status', ''); }
+      // Clears "Checking…" even if a quiet refresh overtook the first load.
+      for (const id of ['list-status', 'play-status']) if (/^(Checking|Couldn’t load)/.test($(id).textContent)) say(id, '');
+      checking = false;
     } catch {
-      if (v === version && !quiet) for (const id of ['list-status', 'play-status']) say(id, 'Couldn’t load the list. Check your connection, then tap Refresh.', true);
+      if (v !== version || !checking) return;
+      checking = false;
+      for (const id of ['list-status', 'play-status']) say(id, 'Couldn’t load the list. Check your connection, then tap Refresh.', true);
     }
   }
 
@@ -412,7 +418,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
       render(); say('status', ''); say('list-status', `${item.dish} is off the list.`);
     } catch {
       render(); say('list-status', 'That didn’t go through. Please try again.', true);
-    } finally { busy = false; }
+    } finally { settle(); }
   }
 
   /* ---------- White elephant ---------- */
@@ -450,7 +456,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
       say('join-status', `${name} is in! Add anyone else who’s playing.`);
     } catch (err) {
       say('join-status', oops(err), true);
-    } finally { busy = false; $('join-btn').disabled = false; $('join-btn').textContent = 'Add player'; }
+    } finally { settle(); $('join-btn').disabled = false; $('join-btn').textContent = 'Add player'; }
   });
 
   async function leave(p) {
@@ -460,7 +466,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
       take(await call({ action: 'leave', id: p.id }));
       render(); say('join-status', ''); say('play-status', `${p.name} is off the list.`);
     } catch (err) { say('play-status', oops(err), true); }
-    finally { busy = false; }
+    finally { settle(); }
   }
 
   async function draw(p) {
@@ -485,7 +491,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
       $('reveal-close').hidden = false; $('reveal-close').focus();
     } catch (err) {
       $('reveal').close(); say('play-status', oops(err), true);
-    } finally { clearInterval(spin); busy = false; }
+    } finally { clearInterval(spin); settle(); }
   }
   $('reveal-close').onclick = () => $('reveal').close();
   $('refresh-players').onclick = () => load();
@@ -519,7 +525,7 @@ footer p:first-child { font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--display); ma
     } catch {
       say('status', 'That didn’t save. Your answers are still here, so please try again.', true);
     } finally {
-      busy = false; $('submit').disabled = false; $('submit').textContent = 'Add my dish';
+      settle(); $('submit').disabled = false; $('submit').textContent = 'Add my dish';
     }
   });
 
